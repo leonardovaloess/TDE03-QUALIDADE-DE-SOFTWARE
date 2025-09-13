@@ -153,7 +153,7 @@ model ComunicacaoNC {
   telefone          String?
   assunto           String
   mensagem          String
-  tipoEnvio         String   @default("EMAIL") // EMAIL, SISTEMA, WHATSAPP, SMS
+  tipoEnvio         String   @default("EMAIL") // EMAIL
   enviado           Boolean  @default(false)
   dataEnvio         DateTime?
   tentativas        Int      @default(0)

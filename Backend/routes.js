@@ -145,6 +145,11 @@ router.patch(
   authMiddleware,
   naoConformidadeController.atribuirResponsavel
 );
+router.post(
+  "/nao-conformidades/:id/notificacoes",
+  authMiddleware,
+  naoConformidadeController.enviarNotificacao
+);
 
 // Rota de teste (pública)
 router.get("/status", (req, res) => {

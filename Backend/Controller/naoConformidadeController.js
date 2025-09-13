@@ -1,42 +1,42 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
+// Função auxiliar para criar histórico da não conformidade
+async function criarHistorico(
+  naoConformidadeId,
+  usuarioId,
+  acao,
+  detalhes,
+  statusAnterior = null,
+  statusNovo = null
+) {
+  try {
+    // Buscar nome do usuário
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: parseInt(usuarioId) },
+      select: { nome: true },
+    });
+
+    // Criar entrada no histórico usando o modelo correto
+    await prisma.historicoNC.create({
+      data: {
+        naoConformidadeId: parseInt(naoConformidadeId),
+        acao,
+        detalhes,
+        statusAnterior,
+        statusNovo,
+        usuario: usuario ? usuario.nome : "Sistema",
+        dataAcao: new Date(),
+        createdAt: new Date(),
+      },
+    });
+  } catch (error) {
+    console.error("Erro ao criar histórico:", error);
+    throw error;
+  }
+}
+
 const naoConformidadeController = {
-  // Criar histórico da não conformidade
-  async criarHistorico(
-    naoConformidadeId,
-    usuarioId,
-    acao,
-    detalhes,
-    statusAnterior = null,
-    statusNovo = null
-  ) {
-    try {
-      // Buscar nome do usuário
-      const usuario = await prisma.usuario.findUnique({
-        where: { id: parseInt(usuarioId) },
-        select: { nome: true },
-      });
-
-      // Criar entrada no histórico usando o modelo correto
-      await prisma.historicoNC.create({
-        data: {
-          naoConformidadeId: parseInt(naoConformidadeId),
-          acao,
-          detalhes,
-          statusAnterior,
-          statusNovo,
-          usuario: usuario ? usuario.nome : "Sistema",
-          dataAcao: new Date(),
-          createdAt: new Date(),
-        },
-      });
-    } catch (error) {
-      console.error("Erro ao criar histórico:", error);
-      throw error;
-    }
-  },
-
   // Listar não conformidades com filtros
   async listar(req, res) {
     try {
@@ -239,7 +239,7 @@ const naoConformidadeController = {
       });
 
       // Registrar no histórico
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "ATUALIZACAO",
@@ -288,7 +288,7 @@ const naoConformidadeController = {
       });
 
       // Registrar no histórico
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "MUDANCA_STATUS",
@@ -331,7 +331,7 @@ const naoConformidadeController = {
       });
 
       // Registrar comentário no histórico
-      await this.criarHistorico(id, usuarioId, "COMENTARIO", comentario);
+      await criarHistorico(id, usuarioId, "COMENTARIO", comentario);
 
       res.json({
         message: "Comentário adicionado com sucesso",
@@ -430,7 +430,7 @@ const naoConformidadeController = {
       });
 
       // Registrar no histórico
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "ESCALONAMENTO",
@@ -480,7 +480,7 @@ const naoConformidadeController = {
       });
 
       // Registrar no histórico
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "COMUNICACAO",
@@ -603,7 +603,7 @@ const naoConformidadeController = {
         ? `Prazo atualizado. Justificativa: ${justificativa}`
         : "Prazo atualizado";
 
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "ATUALIZACAO_PRAZO",
@@ -669,7 +669,7 @@ const naoConformidadeController = {
             responsavelAnterior || "Não atribuído"
           } para ${responsavel.nome}`;
 
-      await this.criarHistorico(
+      await criarHistorico(
         id,
         usuarioId,
         "ATRIBUICAO_RESPONSAVEL",
@@ -679,6 +679,61 @@ const naoConformidadeController = {
       res.json(naoConformidadeAtualizada);
     } catch (error) {
       console.error("Erro ao atribuir responsável:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Enviar notificação
+  async enviarNotificacao(req, res) {
+    try {
+      const { id } = req.params;
+      const { tipo, mensagem } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidade = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidade) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      const { destinatario, assunto, mensagem: corpoMensagem } = mensagem;
+
+      // Criar comunicação usando o modelo correto
+      const comunicacao = await prisma.comunicacaoNC.create({
+        data: {
+          naoConformidadeId: parseInt(id),
+          destinatario,
+          assunto,
+          mensagem: corpoMensagem,
+          tipoEnvio: tipo || "EMAIL",
+          dataEnvio: new Date(),
+          enviado: true, // Simulando envio bem-sucedido
+          createdAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      await criarHistorico(
+        id,
+        usuarioId,
+        "NOTIFICACAO",
+        `Notificação enviada para ${destinatario}. Assunto: ${assunto}`
+      );
+
+      res.json({
+        message: "Notificação enviada com sucesso",
+        data: comunicacao,
+      });
+    } catch (error) {
+      console.error("Erro ao enviar notificação:", error);
       res.status(500).json({
         message: "Erro interno do servidor",
         error: error.message,
