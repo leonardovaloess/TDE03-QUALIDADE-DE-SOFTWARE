@@ -14,6 +14,8 @@ import VisualizarAuditoriaView from "./views/AuditoriaView/VisualizarAuditoriaVi
 import EditarAuditoriaView from "./views/AuditoriaView/EditarAuditoriaView.jsx";
 import ExecutarAuditoriaView from "./views/AuditoriaView/ExecutarAuditoriaView.jsx";
 import ResumoAuditoriaView from "./views/AuditoriaView/ResumoAuditoriaView.jsx";
+import SelecionarAuditoriaView from "./views/NaoConformidadeView/SelecionarAuditoriaView.jsx";
+import NaoConformidadeListView from "./views/NaoConformidadeView/NaoConformidadeListView.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { authService } from "./service/authService";
 
@@ -98,6 +100,25 @@ function App() {
             element={
               <ProtectedRoute>
                 <ResumoAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Rotas de Não Conformidades */}
+          <Route
+            path="/nao-conformidades"
+            element={
+              <ProtectedRoute>
+                <SelecionarAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/nao-conformidades/auditoria/:auditoriaId"
+            element={
+              <ProtectedRoute>
+                <NaoConformidadeListView />
               </ProtectedRoute>
             }
           />
