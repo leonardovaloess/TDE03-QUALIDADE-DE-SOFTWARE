@@ -132,14 +132,11 @@ export const naoConformidadeService = {
   },
 
   // Escalonar não conformidade
-  async escalonar(id, motivo, novoResponsavel) {
+  async escalonar(id, payload) {
     try {
       const response = await api.post(
         `/nao-conformidades/${id}/escalonamento`,
-        {
-          motivo,
-          novoResponsavel,
-        }
+        payload
       );
       return response.data;
     } catch (error) {

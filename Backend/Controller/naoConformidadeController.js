@@ -399,7 +399,14 @@ const naoConformidadeController = {
   async escalonar(req, res) {
     try {
       const { id } = req.params;
-      const { motivo, novoResponsavel } = req.body;
+      const {
+        motivo,
+        novoResponsavel,
+        prioridade,
+        prazoNovo,
+        acaoCorretiva,
+        planoAcao,
+      } = req.body;
       const usuarioId = req.user.id;
 
       // Verificar se a não conformidade existe
@@ -413,6 +420,10 @@ const naoConformidadeController = {
         });
       }
 
+      const statusAnterior = naoConformidadeExistente.status;
+      const responsavelAnterior = naoConformidadeExistente.responsavel;
+      const prazoAnterior = naoConformidadeExistente.prazoResolucao;
+
       // Incrementar o nível de escalonamento
       const nivelEscalacao = (naoConformidadeExistente.nivelEscalacao || 0) + 1;
 
@@ -420,7 +431,15 @@ const naoConformidadeController = {
       const naoConformidadeAtualizada = await prisma.naoConformidade.update({
         where: { id: parseInt(id) },
         data: {
+          status: "ESCALONADA", // Atualizar o status para ESCALONADA
           responsavel: novoResponsavel,
+          prioridade: prioridade || naoConformidadeExistente.prioridade,
+          prazoResolucao: prazoNovo
+            ? new Date(prazoNovo)
+            : naoConformidadeExistente.prazoResolucao,
+          acaoCorretiva:
+            acaoCorretiva || naoConformidadeExistente.acaoCorretiva,
+          planoAcao: planoAcao || naoConformidadeExistente.planoAcao,
           nivelEscalacao,
           escalonada: true,
           dataEscalacao: new Date(),
@@ -429,12 +448,30 @@ const naoConformidadeController = {
         },
       });
 
+      // Registrar o escalonamento no modelo EscalonamentoNC
+      await prisma.escalonamentoNC.create({
+        data: {
+          naoConformidadeId: parseInt(id),
+          nivel: nivelEscalacao,
+          responsavelAnterior,
+          responsavelNovo: novoResponsavel,
+          motivo,
+          prazoAnterior,
+          prazoNovo: prazoNovo ? new Date(prazoNovo) : null,
+          dataEscalacao: new Date(),
+          ativo: true,
+          createdAt: new Date(),
+        },
+      });
+
       // Registrar no histórico
       await criarHistorico(
         id,
         usuarioId,
         "ESCALONAMENTO",
-        `NC escalonada para ${novoResponsavel}. Motivo: ${motivo}. Nível de escalonamento: ${nivelEscalacao}`
+        `NC escalonada para ${novoResponsavel}. Motivo: ${motivo}. Nível de escalonamento: ${nivelEscalacao}`,
+        statusAnterior,
+        "ESCALONADA"
       );
 
       res.json(naoConformidadeAtualizada);

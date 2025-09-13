@@ -33,6 +33,10 @@ const NaoConformidadeDetailView = () => {
   const [escalonamentoForm, setEscalonamentoForm] = useState({
     motivo: "",
     novoResponsavel: "",
+    prioridade: "",
+    prazoNovo: "",
+    acaoCorretiva: "",
+    planoAcao: "",
   });
 
   // Form para comunicação
@@ -203,16 +207,16 @@ const NaoConformidadeDetailView = () => {
 
     try {
       setLoading(true);
-      await naoConformidadeService.escalonar(
-        id,
-        escalonamentoForm.motivo,
-        escalonamentoForm.novoResponsavel
-      );
+      await naoConformidadeService.escalonar(id, escalonamentoForm);
 
       setShowEscalonamentoModal(false);
       setEscalonamentoForm({
         motivo: "",
         novoResponsavel: "",
+        prioridade: "",
+        prazoNovo: "",
+        acaoCorretiva: "",
+        planoAcao: "",
       });
 
       await carregarDados();
@@ -801,7 +805,9 @@ const NaoConformidadeDetailView = () => {
             </div>
             <div className="modal-body">
               <div className="form-group">
-                <label>Novo Responsável</label>
+                <label>
+                  Novo Responsável <span className="required">*</span>
+                </label>
                 <select
                   name="novoResponsavel"
                   value={escalonamentoForm.novoResponsavel}
@@ -818,7 +824,9 @@ const NaoConformidadeDetailView = () => {
               </div>
 
               <div className="form-group">
-                <label>Motivo do Escalonamento</label>
+                <label>
+                  Motivo do Escalonamento <span className="required">*</span>
+                </label>
                 <textarea
                   name="motivo"
                   value={escalonamentoForm.motivo}
@@ -826,6 +834,53 @@ const NaoConformidadeDetailView = () => {
                   rows={4}
                   placeholder="Explique o motivo do escalonamento..."
                   required
+                ></textarea>
+              </div>
+
+              <div className="form-group">
+                <label>Prioridade</label>
+                <select
+                  name="prioridade"
+                  value={escalonamentoForm.prioridade}
+                  onChange={handleEscalonamentoChange}
+                >
+                  <option value="">Manter atual</option>
+                  <option value="BAIXA">Baixa</option>
+                  <option value="MEDIA">Média</option>
+                  <option value="ALTA">Alta</option>
+                  <option value="CRITICA">Crítica</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Novo Prazo</label>
+                <input
+                  type="date"
+                  name="prazoNovo"
+                  value={escalonamentoForm.prazoNovo}
+                  onChange={handleEscalonamentoChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Ação Corretiva</label>
+                <textarea
+                  name="acaoCorretiva"
+                  value={escalonamentoForm.acaoCorretiva}
+                  onChange={handleEscalonamentoChange}
+                  rows={3}
+                  placeholder="Descreva a ação corretiva necessária..."
+                ></textarea>
+              </div>
+
+              <div className="form-group">
+                <label>Plano de Ação</label>
+                <textarea
+                  name="planoAcao"
+                  value={escalonamentoForm.planoAcao}
+                  onChange={handleEscalonamentoChange}
+                  rows={3}
+                  placeholder="Descreva o plano de ação..."
                 ></textarea>
               </div>
             </div>

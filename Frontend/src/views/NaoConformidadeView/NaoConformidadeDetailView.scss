@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  
+
   .nc-header {
     display: flex;
     justify-content: space-between;
@@ -10,16 +10,16 @@
     padding: 1rem;
     background-color: #f5f5f5;
     border-bottom: 1px solid #e0e0e0;
-    
+
     .header-left {
       display: flex;
       align-items: center;
       gap: 1rem;
-      
+
       .btn-back {
         padding: 0.5rem 1rem;
       }
-      
+
       .header-info {
         h1 {
           margin: 0;
@@ -29,7 +29,7 @@
           gap: 0.5rem;
           flex-wrap: wrap;
         }
-        
+
         .auditoria-info {
           margin: 0.25rem 0 0;
           font-size: 0.9rem;
@@ -37,7 +37,7 @@
         }
       }
     }
-    
+
     .header-actions {
       display: flex;
       gap: 0.5rem;
@@ -48,16 +48,16 @@
     display: flex;
     background-color: #f9f9f9;
     border-bottom: 1px solid #e0e0e0;
-    
+
     .tab {
       padding: 1rem 1.5rem;
       cursor: pointer;
       font-weight: 500;
-      
+
       &:hover {
         background-color: #f0f0f0;
       }
-      
+
       &.active {
         background-color: #fff;
         border-bottom: 3px solid #007bff;
@@ -79,7 +79,7 @@
       background-color: #f9f9f9;
       border-radius: 4px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      
+
       h2 {
         margin-top: 0;
         margin-bottom: 1rem;
@@ -94,32 +94,34 @@
         border-left: 3px solid #ff9800;
       }
     }
-    
+
     .form-row {
       display: flex;
       gap: 1rem;
       margin-bottom: 1rem;
-      
+
       .form-group {
         flex: 1;
-        
+
         &.full-width {
           flex: 100%;
         }
-        
+
         label {
           display: block;
           margin-bottom: 0.5rem;
           font-weight: 500;
           color: #555;
         }
-        
-        input, select, textarea {
+
+        input,
+        select,
+        textarea {
           width: 100%;
           padding: 0.5rem;
           border: 1px solid #ddd;
           border-radius: 4px;
-          
+
           &:focus {
             border-color: #007bff;
             outline: none;
@@ -132,7 +134,7 @@
           padding: 0.5rem;
           background-color: #f0f0f0;
           border-radius: 4px;
-          
+
           &.prazo-vencido {
             color: #d32f2f;
             font-weight: bold;
@@ -141,7 +143,7 @@
         }
       }
     }
-    
+
     .form-actions {
       display: flex;
       justify-content: flex-end;
@@ -152,7 +154,8 @@
   }
 
   // Estilos para status e prioridade
-  .status-badge, .prioridade-badge {
+  .status-badge,
+  .prioridade-badge {
     display: inline-flex;
     align-items: center;
     padding: 0.25rem 0.75rem;
@@ -217,13 +220,13 @@
       margin-top: 0;
       margin-bottom: 1.5rem;
     }
-    
+
     .timeline {
       position: relative;
       padding-left: 2rem;
-      
+
       &:before {
-        content: '';
+        content: "";
         position: absolute;
         top: 0;
         bottom: 0;
@@ -231,11 +234,11 @@
         width: 2px;
         background-color: #e0e0e0;
       }
-      
+
       .timeline-item {
         position: relative;
         margin-bottom: 1.5rem;
-        
+
         .timeline-marker {
           position: absolute;
           top: 0.25rem;
@@ -246,38 +249,38 @@
           background-color: #007bff;
           border: 2px solid #fff;
         }
-        
+
         .timeline-content {
           background-color: #f9f9f9;
           border-radius: 4px;
           padding: 1rem;
-          
+
           .timeline-header {
             display: flex;
             justify-content: space-between;
             margin-bottom: 0.5rem;
-            
+
             .timeline-date {
               color: #757575;
               font-size: 0.9rem;
             }
-            
+
             .timeline-user {
               font-weight: 500;
             }
           }
-          
+
           .timeline-action {
             font-weight: 500;
             margin-bottom: 0.5rem;
           }
-          
+
           .timeline-details {
             font-size: 0.95rem;
             white-space: pre-line;
             margin-top: 0.5rem;
           }
-          
+
           .timeline-status-change {
             margin-top: 0.5rem;
             font-size: 0.9rem;
@@ -285,7 +288,7 @@
         }
       }
     }
-    
+
     .empty-state {
       text-align: center;
       padding: 2rem;
@@ -300,20 +303,20 @@
       margin-top: 0;
       margin-bottom: 1.5rem;
     }
-    
+
     .comentario-form {
       margin-bottom: 2rem;
       background-color: #f9f9f9;
       padding: 1rem;
       border-radius: 4px;
-      
+
       textarea {
         width: 100%;
         padding: 0.75rem;
         border: 1px solid #ddd;
         border-radius: 4px;
         margin-bottom: 1rem;
-        
+
         &:focus {
           border-color: #007bff;
           outline: none;
@@ -321,29 +324,29 @@
         }
       }
     }
-    
+
     .comentarios-list {
       .comentario-item {
         margin-bottom: 1.5rem;
         background-color: #f5f5f5;
         border-radius: 4px;
         padding: 1rem;
-        
+
         .comentario-header {
           display: flex;
           justify-content: space-between;
           margin-bottom: 0.75rem;
-          
+
           .comentario-usuario {
             font-weight: 500;
           }
-          
+
           .comentario-data {
             color: #757575;
             font-size: 0.85rem;
           }
         }
-        
+
         .comentario-texto {
           white-space: pre-line;
         }
@@ -357,23 +360,23 @@
       margin-top: 0;
       margin-bottom: 1rem;
     }
-    
+
     .add-comunicacao {
       margin-bottom: 1.5rem;
     }
-    
+
     .comunicacoes-list {
       .comunicacao-item {
         margin-bottom: 1.5rem;
         background-color: #f9f9f9;
         border-radius: 4px;
         padding: 1rem;
-        
+
         .comunicacao-header {
           display: flex;
           justify-content: space-between;
           margin-bottom: 0.75rem;
-          
+
           .comunicacao-tipo {
             display: inline-block;
             padding: 0.25rem 0.5rem;
@@ -382,26 +385,27 @@
             border-radius: 4px;
             font-size: 0.85rem;
           }
-          
+
           .comunicacao-status {
             .enviado {
               color: #2e7d32;
             }
-            
+
             .pendente {
               color: #ff8f00;
             }
           }
         }
-        
+
         .comunicacao-info {
           margin-bottom: 0.75rem;
-          
-          .comunicacao-para, .comunicacao-assunto {
+
+          .comunicacao-para,
+          .comunicacao-assunto {
             margin-bottom: 0.25rem;
           }
         }
-        
+
         .comunicacao-mensagem {
           padding: 0.75rem;
           background-color: #fff;
@@ -409,7 +413,7 @@
           margin-bottom: 0.75rem;
           white-space: pre-line;
         }
-        
+
         .comunicacao-erro {
           color: #c62828;
           background-color: #ffebee;
@@ -441,7 +445,10 @@
     border-radius: 4px;
     overflow: hidden;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    
+    max-height: 90vh; // Define altura máxima como 90% da altura da tela
+    display: flex;
+    flex-direction: column; // Organiza o cabeçalho, corpo e rodapé em coluna
+
     .modal-header {
       padding: 1rem;
       background-color: #f5f5f5;
@@ -449,43 +456,52 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      
+      flex-shrink: 0; // Impede que o cabeçalho encolha
+
       h2 {
         margin: 0;
         font-size: 1.25rem;
       }
-      
+
       .btn-close {
         background: none;
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
         color: #666;
-        
+
         &:hover {
           color: #000;
         }
       }
     }
-    
+
     .modal-body {
       padding: 1.5rem;
-      
+      overflow-y: auto; // Adiciona rolagem vertical
+      flex-grow: 1; // Permite que o corpo cresça para preencher o espaço disponível
+
       .form-group {
         margin-bottom: 1.25rem;
-        
+
         label {
           display: block;
           margin-bottom: 0.5rem;
           font-weight: 500;
+
+          .required {
+            color: #dc3545;
+          }
         }
-        
-        input, select, textarea {
+
+        input,
+        select,
+        textarea {
           width: 100%;
           padding: 0.5rem;
           border: 1px solid #ddd;
           border-radius: 4px;
-          
+
           &:focus {
             border-color: #007bff;
             outline: none;
@@ -493,19 +509,19 @@
           }
         }
       }
-      
+
       .status-options {
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
         margin-top: 1rem;
-        
+
         .btn.status-option {
           padding: 0.5rem 0.75rem;
         }
       }
     }
-    
+
     .modal-footer {
       padding: 1rem;
       background-color: #f5f5f5;
@@ -513,6 +529,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 0.5rem;
+      flex-shrink: 0; // Impede que o rodapé encolha
     }
   }
 
@@ -527,52 +544,52 @@
     cursor: pointer;
     border: none;
     transition: background-color 0.2s, box-shadow 0.2s;
-    
+
     &.btn-primary {
       background-color: #007bff;
       color: #fff;
-      
+
       &:hover {
         background-color: #0069d9;
       }
-      
+
       &:disabled {
         background-color: #b3d7ff;
         cursor: not-allowed;
       }
     }
-    
+
     &.btn-secondary {
       background-color: #6c757d;
       color: #fff;
-      
+
       &:hover {
         background-color: #5a6268;
       }
     }
-    
+
     &.btn-info {
       background-color: #17a2b8;
       color: #fff;
-      
+
       &:hover {
         background-color: #138496;
       }
     }
-    
+
     &.btn-warning {
       background-color: #ffc107;
       color: #212529;
-      
+
       &:hover {
         background-color: #e0a800;
       }
     }
-    
+
     &.btn-danger {
       background-color: #dc3545;
       color: #fff;
-      
+
       &:hover {
         background-color: #c82333;
       }
