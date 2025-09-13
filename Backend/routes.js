@@ -8,8 +8,8 @@ const {
 // Importar controllers
 const authController = require("./Controller/authController");
 const auditoriaController = require("./Controller/auditoriaController");
+const naoConformidadeController = require("./Controller/naoConformidadeController");
 // const checklistController = require('./Controller/checklistController');
-// const naoConformidadeController = require('./Controller/naoConformidadeController');
 
 // Rotas de Autenticação (públicas)
 router.post("/auth/login", authController.login);
@@ -85,9 +85,17 @@ router.get(
 );
 
 // Rotas para Não Conformidades (protegidas)
-// router.get('/nao-conformidades', authMiddleware, naoConformidadeController.getAll);
+router.get(
+  "/nao-conformidades",
+  authMiddleware,
+  naoConformidadeController.listar
+);
+router.get(
+  "/nao-conformidades/:id",
+  authMiddleware,
+  naoConformidadeController.buscarPorId
+);
 // router.post('/nao-conformidades', authMiddleware, naoConformidadeController.create);
-// router.get('/nao-conformidades/:id', authMiddleware, naoConformidadeController.getById);
 // router.put('/nao-conformidades/:id', authMiddleware, naoConformidadeController.update);
 // router.post('/nao-conformidades/:id/escalonar', authMiddleware, naoConformidadeController.escalonar);
 
