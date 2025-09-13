@@ -201,4 +201,68 @@ export const naoConformidadeService = {
       throw error;
     }
   },
+
+  // Listar todas as comunicações de uma NC
+  async listarComunicacoes(id) {
+    try {
+      const response = await api.get(`/nao-conformidades/${id}/comunicacoes`);
+      return response.data;
+    } catch (error) {
+      console.error("Erro ao listar comunicações:", error);
+      throw error;
+    }
+  },
+
+  // Criar uma nova comunicação
+  async criarComunicacao(id, comunicacao) {
+    try {
+      const response = await api.post(
+        `/nao-conformidades/${id}/comunicacoes`,
+        comunicacao
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Erro ao criar comunicação:", error);
+      throw error;
+    }
+  },
+
+  // Listar comentários de uma NC
+  async listarComentarios(id) {
+    try {
+      const response = await api.get(`/nao-conformidades/${id}/comentarios`);
+      return response.data;
+    } catch (error) {
+      console.error("Erro ao listar comentários:", error);
+      throw error;
+    }
+  },
+
+  // Atribuir responsável para a NC
+  async atribuirResponsavel(id, responsavelId, observacao = "") {
+    try {
+      const response = await api.patch(`/nao-conformidades/${id}/responsavel`, {
+        responsavelId,
+        observacao,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Erro ao atribuir responsável:", error);
+      throw error;
+    }
+  },
+
+  // Atualizar prazo da NC
+  async atualizarPrazo(id, novoPrazo, justificativa = "") {
+    try {
+      const response = await api.patch(`/nao-conformidades/${id}/prazo`, {
+        prazo: novoPrazo,
+        justificativa,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Erro ao atualizar prazo:", error);
+      throw error;
+    }
+  },
 };

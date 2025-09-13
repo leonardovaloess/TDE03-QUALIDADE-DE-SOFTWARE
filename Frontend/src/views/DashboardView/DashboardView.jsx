@@ -64,37 +64,6 @@ const DashboardView = () => {
               </button>
             </div>
           </div>
-
-          <div className="dashboard-card">
-            <div className="card-icon">📊</div>
-            <div className="card-content">
-              <h3>Relatórios</h3>
-              <p>Visualizar métricas e relatórios</p>
-              <button className="card-button">Acessar</button>
-            </div>
-          </div>
-        </div>
-
-        <div className="stats-section">
-          <h2>Resumo do Sistema</h2>
-          <div className="stats-grid">
-            <div className="stat-item">
-              <div className="stat-number">12</div>
-              <div className="stat-label">Auditorias Ativas</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-number">5</div>
-              <div className="stat-label">NCs Abertas</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-number">85%</div>
-              <div className="stat-label">Aderência Média</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-number">3</div>
-              <div className="stat-label">Escalações</div>
-            </div>
-          </div>
         </div>
       </main>
     </div>

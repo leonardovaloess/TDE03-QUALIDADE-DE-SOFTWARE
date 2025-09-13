@@ -137,7 +137,7 @@ const NaoConformidadeListView = () => {
   };
 
   const navegarParaDetalhes = (ncId) => {
-    navigate(`/nao-conformidades/${ncId}`);
+    navigate(`/nao-conformidades/${ncId}/detalhe`);
   };
 
   const criarNovaNC = () => {
@@ -183,11 +183,6 @@ const NaoConformidadeListView = () => {
               <p className="auditoria-info">Auditoria: {auditoria.nome}</p>
             )}
           </div>
-        </div>
-        <div className="header-actions">
-          <button className="btn btn-primary" onClick={criarNovaNC}>
-            + Nova Não Conformidade
-          </button>
         </div>
       </div>
 

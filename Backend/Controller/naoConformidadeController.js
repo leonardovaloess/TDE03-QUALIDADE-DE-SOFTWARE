@@ -2,6 +2,41 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 
 const naoConformidadeController = {
+  // Criar histórico da não conformidade
+  async criarHistorico(
+    naoConformidadeId,
+    usuarioId,
+    acao,
+    detalhes,
+    statusAnterior = null,
+    statusNovo = null
+  ) {
+    try {
+      // Buscar nome do usuário
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: parseInt(usuarioId) },
+        select: { nome: true },
+      });
+
+      // Criar entrada no histórico usando o modelo correto
+      await prisma.historicoNC.create({
+        data: {
+          naoConformidadeId: parseInt(naoConformidadeId),
+          acao,
+          detalhes,
+          statusAnterior,
+          statusNovo,
+          usuario: usuario ? usuario.nome : "Sistema",
+          dataAcao: new Date(),
+          createdAt: new Date(),
+        },
+      });
+    } catch (error) {
+      console.error("Erro ao criar histórico:", error);
+      throw error;
+    }
+  },
+
   // Listar não conformidades com filtros
   async listar(req, res) {
     try {
@@ -157,6 +192,493 @@ const naoConformidadeController = {
       res.json(naoConformidade);
     } catch (error) {
       console.error("Erro ao buscar não conformidade:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Atualizar não conformidade
+  async atualizar(req, res) {
+    try {
+      const { id } = req.params;
+      const {
+        responsavel,
+        prazoResolucao,
+        prioridade,
+        descricao,
+        acaoCorretiva,
+        planoAcao,
+      } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidadeExistente = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidadeExistente) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Atualizar não conformidade
+      const naoConformidadeAtualizada = await prisma.naoConformidade.update({
+        where: { id: parseInt(id) },
+        data: {
+          responsavel,
+          prazoResolucao: prazoResolucao ? new Date(prazoResolucao) : null,
+          prioridade,
+          descricao,
+          acaoCorretiva,
+          planoAcao,
+          updatedAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "ATUALIZACAO",
+        "Não conformidade atualizada"
+      );
+
+      res.json(naoConformidadeAtualizada);
+    } catch (error) {
+      console.error("Erro ao atualizar não conformidade:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Atualizar status da não conformidade
+  async atualizarStatus(req, res) {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidadeExistente = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidadeExistente) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      const statusAnterior = naoConformidadeExistente.status;
+
+      // Atualizar status
+      const naoConformidadeAtualizada = await prisma.naoConformidade.update({
+        where: { id: parseInt(id) },
+        data: {
+          status,
+          updatedAt: new Date(),
+          // Se o status for FECHADA, definir a data de resolução
+          ...(status === "FECHADA" ? { dataResolucao: new Date() } : {}),
+        },
+      });
+
+      // Registrar no histórico
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "MUDANCA_STATUS",
+        `Status alterado de ${statusAnterior} para ${status}`,
+        statusAnterior,
+        status
+      );
+
+      res.json(naoConformidadeAtualizada);
+    } catch (error) {
+      console.error("Erro ao atualizar status:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Adicionar comentário
+  async adicionarComentario(req, res) {
+    try {
+      const { id } = req.params;
+      const { comentario } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidade = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidade) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Buscar usuário para o registro
+      const usuario = await prisma.usuario.findUnique({
+        where: { id: usuarioId },
+      });
+
+      // Registrar comentário no histórico
+      await this.criarHistorico(id, usuarioId, "COMENTARIO", comentario);
+
+      res.json({
+        message: "Comentário adicionado com sucesso",
+        data: {
+          usuario: usuario.nome,
+          comentario,
+          dataAcao: new Date(),
+        },
+      });
+    } catch (error) {
+      console.error("Erro ao adicionar comentário:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Obter histórico da não conformidade
+  async obterHistorico(req, res) {
+    try {
+      const { id } = req.params;
+
+      // Verificar se a não conformidade existe
+      const naoConformidade = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidade) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Buscar histórico usando o modelo correto
+      const historico = await prisma.historicoNC.findMany({
+        where: { naoConformidadeId: parseInt(id) },
+        orderBy: { dataAcao: "desc" },
+      });
+
+      // Formatar os dados para a resposta
+      const historicoFormatado = historico.map((item) => ({
+        id: item.id,
+        acao: item.acao,
+        detalhes: item.detalhes,
+        statusAnterior: item.statusAnterior,
+        statusNovo: item.statusNovo,
+        dataAcao: item.dataAcao,
+        usuario: item.usuario || "Sistema",
+      }));
+
+      res.json({
+        data: historicoFormatado,
+      });
+    } catch (error) {
+      console.error("Erro ao obter histórico:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Escalonar não conformidade
+  async escalonar(req, res) {
+    try {
+      const { id } = req.params;
+      const { motivo, novoResponsavel } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidadeExistente = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidadeExistente) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Incrementar o nível de escalonamento
+      const nivelEscalacao = (naoConformidadeExistente.nivelEscalacao || 0) + 1;
+
+      // Atualizar não conformidade
+      const naoConformidadeAtualizada = await prisma.naoConformidade.update({
+        where: { id: parseInt(id) },
+        data: {
+          responsavel: novoResponsavel,
+          nivelEscalacao,
+          escalonada: true,
+          dataEscalacao: new Date(),
+          responsavelEscalacao: req.user.nome,
+          updatedAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "ESCALONAMENTO",
+        `NC escalonada para ${novoResponsavel}. Motivo: ${motivo}. Nível de escalonamento: ${nivelEscalacao}`
+      );
+
+      res.json(naoConformidadeAtualizada);
+    } catch (error) {
+      console.error("Erro ao escalonar não conformidade:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Criar comunicação
+  async criarComunicacao(req, res) {
+    try {
+      const { id } = req.params;
+      const { destinatario, assunto, mensagem, tipoEnvio } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidade = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidade) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Criar comunicação usando o modelo correto
+      const comunicacao = await prisma.comunicacaoNC.create({
+        data: {
+          naoConformidadeId: parseInt(id),
+          destinatario,
+          assunto,
+          mensagem,
+          tipoEnvio,
+          dataEnvio: new Date(),
+          enviado: true, // Simulando envio bem-sucedido
+          createdAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "COMUNICACAO",
+        `Comunicação enviada para ${destinatario}. Assunto: ${assunto}`
+      );
+
+      res.json(comunicacao);
+    } catch (error) {
+      console.error("Erro ao criar comunicação:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Listar comunicações
+  async listarComunicacoes(req, res) {
+    try {
+      const { id } = req.params;
+
+      // Verificar se a não conformidade existe
+      const naoConformidade = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidade) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Buscar comunicações usando o modelo correto
+      const comunicacoes = await prisma.comunicacaoNC.findMany({
+        where: { naoConformidadeId: parseInt(id) },
+        orderBy: { dataEnvio: "desc" },
+      });
+
+      res.json({
+        data: comunicacoes,
+      });
+    } catch (error) {
+      console.error("Erro ao listar comunicações:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Listar usuários disponíveis (útil para atribuir responsáveis)
+  async listarUsuarios(req, res) {
+    try {
+      const { filtro } = req.query;
+
+      let where = { ativo: true };
+
+      if (filtro) {
+        where.OR = [
+          { nome: { contains: filtro, mode: "insensitive" } },
+          { email: { contains: filtro, mode: "insensitive" } },
+        ];
+      }
+
+      const usuarios = await prisma.usuario.findMany({
+        where,
+        select: {
+          id: true,
+          nome: true,
+          email: true,
+        },
+        orderBy: {
+          nome: "asc",
+        },
+      });
+
+      res.json({
+        data: usuarios,
+      });
+    } catch (error) {
+      console.error("Erro ao listar usuários:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Atualizar prazo
+  async atualizarPrazo(req, res) {
+    try {
+      const { id } = req.params;
+      const { prazo, justificativa } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidadeExistente = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidadeExistente) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      const prazoAnterior = naoConformidadeExistente.prazoResolucao;
+
+      // Atualizar prazo
+      const naoConformidadeAtualizada = await prisma.naoConformidade.update({
+        where: { id: parseInt(id) },
+        data: {
+          prazoResolucao: new Date(prazo),
+          updatedAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      const detalheHistorico = justificativa
+        ? `Prazo atualizado. Justificativa: ${justificativa}`
+        : "Prazo atualizado";
+
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "ATUALIZACAO_PRAZO",
+        detalheHistorico
+      );
+
+      res.json(naoConformidadeAtualizada);
+    } catch (error) {
+      console.error("Erro ao atualizar prazo:", error);
+      res.status(500).json({
+        message: "Erro interno do servidor",
+        error: error.message,
+      });
+    }
+  },
+
+  // Atribuir responsável
+  async atribuirResponsavel(req, res) {
+    try {
+      const { id } = req.params;
+      const { responsavelId, observacao } = req.body;
+      const usuarioId = req.user.id;
+
+      // Verificar se a não conformidade existe
+      const naoConformidadeExistente = await prisma.naoConformidade.findUnique({
+        where: { id: parseInt(id) },
+      });
+
+      if (!naoConformidadeExistente) {
+        return res.status(404).json({
+          message: "Não conformidade não encontrada",
+        });
+      }
+
+      // Buscar o usuário responsável
+      const responsavel = await prisma.usuario.findUnique({
+        where: { id: parseInt(responsavelId) },
+      });
+
+      if (!responsavel) {
+        return res.status(404).json({
+          message: "Usuário responsável não encontrado",
+        });
+      }
+
+      const responsavelAnterior = naoConformidadeExistente.responsavel;
+
+      // Atualizar responsável
+      const naoConformidadeAtualizada = await prisma.naoConformidade.update({
+        where: { id: parseInt(id) },
+        data: {
+          responsavel: responsavel.nome,
+          updatedAt: new Date(),
+        },
+      });
+
+      // Registrar no histórico
+      const detalheHistorico = observacao
+        ? `Responsável alterado de ${
+            responsavelAnterior || "Não atribuído"
+          } para ${responsavel.nome}. Observação: ${observacao}`
+        : `Responsável alterado de ${
+            responsavelAnterior || "Não atribuído"
+          } para ${responsavel.nome}`;
+
+      await this.criarHistorico(
+        id,
+        usuarioId,
+        "ATRIBUICAO_RESPONSAVEL",
+        detalheHistorico
+      );
+
+      res.json(naoConformidadeAtualizada);
+    } catch (error) {
+      console.error("Erro ao atribuir responsável:", error);
       res.status(500).json({
         message: "Erro interno do servidor",
         error: error.message,

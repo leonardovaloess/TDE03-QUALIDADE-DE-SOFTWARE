@@ -95,9 +95,56 @@ router.get(
   authMiddleware,
   naoConformidadeController.buscarPorId
 );
-// router.post('/nao-conformidades', authMiddleware, naoConformidadeController.create);
-// router.put('/nao-conformidades/:id', authMiddleware, naoConformidadeController.update);
-// router.post('/nao-conformidades/:id/escalonar', authMiddleware, naoConformidadeController.escalonar);
+router.put(
+  "/nao-conformidades/:id",
+  authMiddleware,
+  naoConformidadeController.atualizar
+);
+router.patch(
+  "/nao-conformidades/:id/status",
+  authMiddleware,
+  naoConformidadeController.atualizarStatus
+);
+router.post(
+  "/nao-conformidades/:id/comentarios",
+  authMiddleware,
+  naoConformidadeController.adicionarComentario
+);
+router.get(
+  "/nao-conformidades/:id/historico",
+  authMiddleware,
+  naoConformidadeController.obterHistorico
+);
+router.post(
+  "/nao-conformidades/:id/escalonamento",
+  authMiddleware,
+  naoConformidadeController.escalonar
+);
+router.post(
+  "/nao-conformidades/:id/comunicacoes",
+  authMiddleware,
+  naoConformidadeController.criarComunicacao
+);
+router.get(
+  "/nao-conformidades/:id/comunicacoes",
+  authMiddleware,
+  naoConformidadeController.listarComunicacoes
+);
+router.get(
+  "/usuarios",
+  authMiddleware,
+  naoConformidadeController.listarUsuarios
+);
+router.patch(
+  "/nao-conformidades/:id/prazo",
+  authMiddleware,
+  naoConformidadeController.atualizarPrazo
+);
+router.patch(
+  "/nao-conformidades/:id/responsavel",
+  authMiddleware,
+  naoConformidadeController.atribuirResponsavel
+);
 
 // Rota de teste (pública)
 router.get("/status", (req, res) => {
