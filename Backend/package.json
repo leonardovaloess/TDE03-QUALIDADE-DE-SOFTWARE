@@ -1,0 +1,33 @@
+{
+  "name": "auditoria-qualidade-backend",
+  "version": "1.0.0",
+  "description": "Backend para sistema de auditoria de qualidade automatizada",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "prisma:seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "dotenv": "^16.3.1",
+    "@prisma/client": "^5.4.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "prisma": "^5.4.2"
+  },
+  "keywords": [
+    "auditoria",
+    "qualidade",
+    "checklist",
+    "express"
+  ],
+  "author": "",
+  "license": "ISC"
+}
