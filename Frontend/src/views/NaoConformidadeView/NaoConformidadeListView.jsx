@@ -180,9 +180,7 @@ const NaoConformidadeListView = () => {
           <div className="header-info">
             <h1>Não Conformidades</h1>
             {auditoria && (
-              <p className="auditoria-info">
-                Auditoria: {auditoria.nome} - {auditoria.tipo}
-              </p>
+              <p className="auditoria-info">Auditoria: {auditoria.nome}</p>
             )}
           </div>
         </div>
@@ -223,16 +221,6 @@ const NaoConformidadeListView = () => {
               <option value="ALTA">Alta</option>
               <option value="CRITICA">Crítica</option>
             </select>
-          </div>
-
-          <div className="filter-group">
-            <label>Responsável:</label>
-            <input
-              type="text"
-              value={filtros.responsavel}
-              onChange={(e) => atualizarFiltro("responsavel", e.target.value)}
-              placeholder="Nome do responsável"
-            />
           </div>
 
           <div className="filter-group">
