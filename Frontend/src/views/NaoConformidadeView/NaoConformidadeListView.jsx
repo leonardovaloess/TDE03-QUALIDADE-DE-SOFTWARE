@@ -200,6 +200,7 @@ const NaoConformidadeListView = () => {
               <option value="EM_CORRECAO">Em Correção</option>
               <option value="VERIFICADA">Verificada</option>
               <option value="FECHADA">Fechada</option>
+              <option value="ESCALONADA">Escalonada</option>
               <option value="CANCELADA">Cancelada</option>
             </select>
           </div>

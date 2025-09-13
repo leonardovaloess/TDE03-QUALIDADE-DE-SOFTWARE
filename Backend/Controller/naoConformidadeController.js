@@ -406,6 +406,7 @@ const naoConformidadeController = {
         prazoNovo,
         acaoCorretiva,
         planoAcao,
+        nivelEscalacao: novoNivelEscalacao,
       } = req.body;
       const usuarioId = req.user.id;
 
@@ -424,8 +425,10 @@ const naoConformidadeController = {
       const responsavelAnterior = naoConformidadeExistente.responsavel;
       const prazoAnterior = naoConformidadeExistente.prazoResolucao;
 
-      // Incrementar o nível de escalonamento
-      const nivelEscalacao = (naoConformidadeExistente.nivelEscalacao || 0) + 1;
+      // Usar o nível de escalonamento fornecido ou incrementar o atual
+      const nivelEscalacao = novoNivelEscalacao
+        ? parseInt(novoNivelEscalacao)
+        : (naoConformidadeExistente.nivelEscalacao || 0) + 1;
 
       // Atualizar não conformidade
       const naoConformidadeAtualizada = await prisma.naoConformidade.update({

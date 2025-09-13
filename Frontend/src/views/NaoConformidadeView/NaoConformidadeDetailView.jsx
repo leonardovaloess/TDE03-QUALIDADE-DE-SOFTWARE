@@ -37,6 +37,7 @@ const NaoConformidadeDetailView = () => {
     prazoNovo: "",
     acaoCorretiva: "",
     planoAcao: "",
+    nivelEscalacao: "",
   });
 
   // Form para comunicação
@@ -217,6 +218,7 @@ const NaoConformidadeDetailView = () => {
         prazoNovo: "",
         acaoCorretiva: "",
         planoAcao: "",
+        nivelEscalacao: "",
       });
 
       await carregarDados();
@@ -352,6 +354,7 @@ const NaoConformidadeDetailView = () => {
       VERIFICADA: ["FECHADA", "EM_CORRECAO", "CANCELADA"],
       FECHADA: ["ABERTA"],
       CANCELADA: ["ABERTA"],
+      ESCALONADA: ["CONCLUIDA", "CANCELADA"],
     };
 
     return fluxo[nc.status] || [];
@@ -838,6 +841,18 @@ const NaoConformidadeDetailView = () => {
               </div>
 
               <div className="form-group">
+                <label>Nível de Escalonamento</label>
+                <input
+                  type="number"
+                  name="nivelEscalacao"
+                  value={escalonamentoForm.nivelEscalacao}
+                  onChange={handleEscalonamentoChange}
+                  min="1"
+                  placeholder="Nível de escalonamento (ex: 1, 2, 3...)"
+                />
+              </div>
+
+              <div className="form-group">
                 <label>Prioridade</label>
                 <select
                   name="prioridade"
@@ -941,9 +956,6 @@ const NaoConformidadeDetailView = () => {
                   onChange={handleComunicacaoChange}
                 >
                   <option value="EMAIL">Email</option>
-                  <option value="SISTEMA">Sistema</option>
-                  <option value="WHATSAPP">WhatsApp</option>
-                  <option value="SMS">SMS</option>
                 </select>
               </div>
 
