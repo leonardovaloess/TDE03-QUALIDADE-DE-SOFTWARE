@@ -8,6 +8,12 @@ import {
 import "./App.css";
 import LoginView from "./views/LoginView/LoginView.jsx";
 import DashboardView from "./views/DashboardView/DashboardView.jsx";
+import AuditoriaView from "./views/AuditoriaView/AuditoriaView.jsx";
+import NovaAuditoriaView from "./views/AuditoriaView/NovaAuditoriaView.jsx";
+import VisualizarAuditoriaView from "./views/AuditoriaView/VisualizarAuditoriaView.jsx";
+import EditarAuditoriaView from "./views/AuditoriaView/EditarAuditoriaView.jsx";
+import ExecutarAuditoriaView from "./views/AuditoriaView/ExecutarAuditoriaView.jsx";
+import ResumoAuditoriaView from "./views/AuditoriaView/ResumoAuditoriaView.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { authService } from "./service/authService";
 
@@ -37,6 +43,61 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardView />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Rotas de Auditoria */}
+          <Route
+            path="/auditorias"
+            element={
+              <ProtectedRoute>
+                <AuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/auditorias/nova"
+            element={
+              <ProtectedRoute>
+                <NovaAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/auditorias/:id"
+            element={
+              <ProtectedRoute>
+                <VisualizarAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/auditorias/:id/editar"
+            element={
+              <ProtectedRoute>
+                <EditarAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/auditorias/:id/executar"
+            element={
+              <ProtectedRoute>
+                <ExecutarAuditoriaView />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/auditorias/:id/resumo"
+            element={
+              <ProtectedRoute>
+                <ResumoAuditoriaView />
               </ProtectedRoute>
             }
           />

@@ -7,8 +7,8 @@ const {
 
 // Importar controllers
 const authController = require("./Controller/authController");
+const auditoriaController = require("./Controller/auditoriaController");
 // const checklistController = require('./Controller/checklistController');
-// const auditoriaController = require('./Controller/auditoriaController');
 // const naoConformidadeController = require('./Controller/naoConformidadeController');
 
 // Rotas de Autenticação (públicas)
@@ -26,11 +26,63 @@ router.get("/auth/me", authMiddleware, authController.me);
 // router.delete('/checklists/:id', authMiddleware, checklistController.delete);
 
 // Rotas para Auditoria (protegidas)
-// router.get('/auditorias', authMiddleware, auditoriaController.getAll);
-// router.post('/auditorias', authMiddleware, auditoriaController.create);
-// router.get('/auditorias/:id', authMiddleware, auditoriaController.getById);
-// router.put('/auditorias/:id', authMiddleware, auditoriaController.update);
-// router.get('/auditorias/:id/percentual-aderencia', authMiddleware, auditoriaController.calcularPercentualAderencia);
+router.get("/auditorias", authMiddleware, auditoriaController.listarAuditorias);
+router.post("/auditorias", authMiddleware, auditoriaController.criarAuditoria);
+router.get(
+  "/auditorias/dados/checklists",
+  authMiddleware,
+  auditoriaController.listarChecklists
+);
+router.get(
+  "/auditorias/dados/usuarios",
+  authMiddleware,
+  auditoriaController.listarUsuarios
+);
+router.get(
+  "/auditorias/dados/tipos-resposta",
+  authMiddleware,
+  auditoriaController.listarTiposResposta
+);
+router.get(
+  "/auditorias/dados/checklist/:id/perguntas",
+  authMiddleware,
+  auditoriaController.listarPerguntasChecklist
+);
+router.get(
+  "/auditorias/:id",
+  authMiddleware,
+  auditoriaController.buscarAuditoria
+);
+router.put(
+  "/auditorias/:id",
+  authMiddleware,
+  auditoriaController.atualizarAuditoria
+);
+router.delete(
+  "/auditorias/:id",
+  authMiddleware,
+  auditoriaController.excluirAuditoria
+);
+router.put(
+  "/auditorias/:id/finalizar",
+  authMiddleware,
+  auditoriaController.finalizarAuditoria
+);
+router.get(
+  "/auditorias/:id/respostas",
+  authMiddleware,
+  auditoriaController.listarRespostasAuditoria
+);
+router.post(
+  "/auditorias/:id/respostas",
+  authMiddleware,
+  auditoriaController.salvarResposta
+);
+router.get(
+  "/auditorias/:id/nao-conformidades",
+  authMiddleware,
+  auditoriaController.listarNaoConformidades
+);
 
 // Rotas para Não Conformidades (protegidas)
 // router.get('/nao-conformidades', authMiddleware, naoConformidadeController.getAll);

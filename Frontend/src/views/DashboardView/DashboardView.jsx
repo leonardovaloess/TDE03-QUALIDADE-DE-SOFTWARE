@@ -42,7 +42,12 @@ const DashboardView = () => {
             <div className="card-content">
               <h3>Auditorias</h3>
               <p>Realizar e acompanhar auditorias</p>
-              <button className="card-button">Acessar</button>
+              <button
+                className="card-button"
+                onClick={() => navigate("/auditorias")}
+              >
+                Acessar
+              </button>
             </div>
           </div>
 
