@@ -29,15 +29,6 @@ const DashboardView = () => {
       <main className="dashboard-main">
         <div className="dashboard-grid">
           <div className="dashboard-card">
-            <div className="card-icon">📋</div>
-            <div className="card-content">
-              <h3>Checklists</h3>
-              <p>Gerenciar checklists de auditoria</p>
-              <button className="card-button">Acessar</button>
-            </div>
-          </div>
-
-          <div className="dashboard-card">
             <div className="card-icon">🔍</div>
             <div className="card-content">
               <h3>Auditorias</h3>
