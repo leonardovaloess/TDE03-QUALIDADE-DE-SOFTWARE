@@ -153,7 +153,7 @@ const EditarAuditoriaView = () => {
         <div className="auditoria-form-header">
           <div className="header-left">
             <button
-              onClick={() => navigate(`/auditorias/${id}/visualizar`)}
+              onClick={() => navigate(`/auditorias`)}
               className="btn btn-outline btn-back"
               title="Voltar à Visualização"
             >

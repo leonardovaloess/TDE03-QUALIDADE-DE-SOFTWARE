@@ -490,6 +490,7 @@ class AuditoriaService {
 
       // Se a resposta for "NAO", criar não conformidade automaticamente
       if (tipoResposta.codigo === "NAO") {
+        console.log(`Criando não conformidade para resposta ${resposta.id} - pergunta: ${pergunta.texto}`);
         await this.criarNaoConformidade(resposta.id, pergunta.texto);
       }
 
@@ -502,22 +503,28 @@ class AuditoriaService {
   // Criar não conformidade automaticamente
   async criarNaoConformidade(respostaId, descricao) {
     try {
+      console.log(`Tentando criar não conformidade para resposta ID: ${respostaId}`);
+      
       // Verificar se já existe uma não conformidade para esta resposta
       const naoConformidadeExistente = await prisma.naoConformidade.findFirst({
         where: { respostaId: parseInt(respostaId) },
       });
 
       if (!naoConformidadeExistente) {
-        await prisma.naoConformidade.create({
+        const novaNC = await prisma.naoConformidade.create({
           data: {
             respostaId: parseInt(respostaId),
             descricao: `Não conformidade identificada: ${descricao}`,
             status: "ABERTA",
           },
         });
+        console.log(`Não conformidade criada com sucesso. ID: ${novaNC.id}`);
+      } else {
+        console.log(`Não conformidade já existe para a resposta ${respostaId}`);
       }
     } catch (error) {
       console.error("Erro ao criar não conformidade:", error.message);
+      console.error("Stack trace:", error.stack);
       // Não propagar o erro para não quebrar o fluxo principal
     }
   }
