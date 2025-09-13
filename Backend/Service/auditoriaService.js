@@ -56,7 +56,8 @@ class AuditoriaService {
   // Criar nova auditoria
   async criarAuditoria(dadosAuditoria) {
     try {
-      const { nome, checklistId, usuarioId, observacoes } = dadosAuditoria;
+      const { nome, checklistId, usuarioId, observacoes, dataInicio, dataFim } =
+        dadosAuditoria;
 
       // Verificar se o checklist existe
       const checklist = await prisma.checklist.findUnique({
@@ -76,14 +77,27 @@ class AuditoriaService {
         throw new Error("Usuário não encontrado");
       }
 
+      // Preparar dados para criação
+      const dadosParaCriacao = {
+        nome,
+        checklistId: parseInt(checklistId),
+        usuarioId: parseInt(usuarioId),
+        observacoes,
+        status: "EM_ANDAMENTO",
+      };
+
+      // Adicionar dataInicio se fornecida, senão usar data atual
+      if (dataInicio) {
+        dadosParaCriacao.dataInicio = new Date(dataInicio);
+      }
+
+      // Adicionar dataFim se fornecida
+      if (dataFim) {
+        dadosParaCriacao.dataFim = new Date(dataFim);
+      }
+
       const novaAuditoria = await prisma.auditoria.create({
-        data: {
-          nome,
-          checklistId: parseInt(checklistId),
-          usuarioId: parseInt(usuarioId),
-          observacoes,
-          status: "EM_ANDAMENTO",
-        },
+        data: dadosParaCriacao,
         include: {
           checklist: {
             select: {
@@ -150,9 +164,22 @@ class AuditoriaService {
         throw new Error("Auditoria não encontrada");
       }
 
+      // Processar dados de atualização
+      const dadosProcessados = { ...dadosAtualizacao };
+
+      // Converter dataInicio se fornecida
+      if (dadosProcessados.dataInicio) {
+        dadosProcessados.dataInicio = new Date(dadosProcessados.dataInicio);
+      }
+
+      // Converter dataFim se fornecida
+      if (dadosProcessados.dataFim) {
+        dadosProcessados.dataFim = new Date(dadosProcessados.dataFim);
+      }
+
       const auditoriaAtualizada = await prisma.auditoria.update({
         where: { id: parseInt(id) },
-        data: dadosAtualizacao,
+        data: dadosProcessados,
         include: {
           checklist: {
             select: {
@@ -490,7 +517,9 @@ class AuditoriaService {
 
       // Se a resposta for "NAO", criar não conformidade automaticamente
       if (tipoResposta.codigo === "NAO") {
-        console.log(`Criando não conformidade para resposta ${resposta.id} - pergunta: ${pergunta.texto}`);
+        console.log(
+          `Criando não conformidade para resposta ${resposta.id} - pergunta: ${pergunta.texto}`
+        );
         await this.criarNaoConformidade(resposta.id, pergunta.texto);
       }
 
@@ -503,8 +532,10 @@ class AuditoriaService {
   // Criar não conformidade automaticamente
   async criarNaoConformidade(respostaId, descricao) {
     try {
-      console.log(`Tentando criar não conformidade para resposta ID: ${respostaId}`);
-      
+      console.log(
+        `Tentando criar não conformidade para resposta ID: ${respostaId}`
+      );
+
       // Verificar se já existe uma não conformidade para esta resposta
       const naoConformidadeExistente = await prisma.naoConformidade.findFirst({
         where: { respostaId: parseInt(respostaId) },

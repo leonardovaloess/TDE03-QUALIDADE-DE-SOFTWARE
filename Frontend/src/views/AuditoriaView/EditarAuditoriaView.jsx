@@ -101,7 +101,7 @@ const EditarAuditoriaView = () => {
         observacoes: formData.observacoes.trim(),
       });
 
-      navigate(`/auditorias/${id}/visualizar`);
+      navigate(`/auditorias`);
     } catch (err) {
       setErrors([err.message]);
     } finally {
