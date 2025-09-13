@@ -1,35 +1,51 @@
 const express = require("express");
 const router = express.Router();
+const {
+  authMiddleware,
+  authOptional,
+} = require("./Middlewares/authMiddleware");
 
-// Importar controllers quando criados
+// Importar controllers
+const authController = require("./Controller/authController");
 // const checklistController = require('./Controller/checklistController');
 // const auditoriaController = require('./Controller/auditoriaController');
 // const naoConformidadeController = require('./Controller/naoConformidadeController');
 
-// Rotas para Checklist
-// router.get('/checklists', checklistController.getAll);
-// router.post('/checklists', checklistController.create);
-// router.get('/checklists/:id', checklistController.getById);
-// router.put('/checklists/:id', checklistController.update);
-// router.delete('/checklists/:id', checklistController.delete);
+// Rotas de Autenticação (públicas)
+router.post("/auth/login", authController.login);
+router.post("/auth/logout", authController.logout);
 
-// Rotas para Auditoria
-// router.get('/auditorias', auditoriaController.getAll);
-// router.post('/auditorias', auditoriaController.create);
-// router.get('/auditorias/:id', auditoriaController.getById);
-// router.put('/auditorias/:id', auditoriaController.update);
-// router.get('/auditorias/:id/percentual-aderencia', auditoriaController.calcularPercentualAderencia);
+// Rotas protegidas (requerem autenticação)
+router.get("/auth/me", authMiddleware, authController.me);
 
-// Rotas para Não Conformidades
-// router.get('/nao-conformidades', naoConformidadeController.getAll);
-// router.post('/nao-conformidades', naoConformidadeController.create);
-// router.get('/nao-conformidades/:id', naoConformidadeController.getById);
-// router.put('/nao-conformidades/:id', naoConformidadeController.update);
-// router.post('/nao-conformidades/:id/escalonar', naoConformidadeController.escalonar);
+// Rotas para Checklist (protegidas)
+// router.get('/checklists', authMiddleware, checklistController.getAll);
+// router.post('/checklists', authMiddleware, checklistController.create);
+// router.get('/checklists/:id', authMiddleware, checklistController.getById);
+// router.put('/checklists/:id', authMiddleware, checklistController.update);
+// router.delete('/checklists/:id', authMiddleware, checklistController.delete);
 
-// Rota de teste
+// Rotas para Auditoria (protegidas)
+// router.get('/auditorias', authMiddleware, auditoriaController.getAll);
+// router.post('/auditorias', authMiddleware, auditoriaController.create);
+// router.get('/auditorias/:id', authMiddleware, auditoriaController.getById);
+// router.put('/auditorias/:id', authMiddleware, auditoriaController.update);
+// router.get('/auditorias/:id/percentual-aderencia', authMiddleware, auditoriaController.calcularPercentualAderencia);
+
+// Rotas para Não Conformidades (protegidas)
+// router.get('/nao-conformidades', authMiddleware, naoConformidadeController.getAll);
+// router.post('/nao-conformidades', authMiddleware, naoConformidadeController.create);
+// router.get('/nao-conformidades/:id', authMiddleware, naoConformidadeController.getById);
+// router.put('/nao-conformidades/:id', authMiddleware, naoConformidadeController.update);
+// router.post('/nao-conformidades/:id/escalonar', authMiddleware, naoConformidadeController.escalonar);
+
+// Rota de teste (pública)
 router.get("/status", (req, res) => {
-  res.json({ status: "API funcionando", timestamp: new Date().toISOString() });
+  res.json({
+    status: "API funcionando",
+    timestamp: new Date().toISOString(),
+    authenticated: !!req.user,
+  });
 });
 
 module.exports = router;
